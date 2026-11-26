@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>PRAGA Assurances - Notices d’information et simulateurs de cotisation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* ======================================================================
+   PARAMÈTRES À METTRE À JOUR
+   - Liens vers les simulateurs (GitHub Pages)
+   - Liens vers les documents d'information : déposez les PDF dans le
+     dossier "documents" de ce dépôt, avec exactement ces noms de fichiers.
+     Pour mettre à jour une notice, remplacez simplement le PDF en gardant
+     le même nom : la page n'a pas besoin d'être modifiée.
+   ====================================================================== */
+const SIMULATEURS = {
+  agent:  "https://pragaassurances.github.io/simulateur-agent-general/",
+  sup:    "https://pragaassurances.github.io/simulateur-sup-praga/",
+  senior: "https://pragaassurances.github.io/simulateur-pragasenior/"
+};
+const DOCUMENTS = {
+  notice100:     "documents/Notice_PRAGA_100.pdf",
+  noticeRCS:     "documents/Notice_Rente_conjoint_survivant.pdf",
+  noticeRE:      "documents/Notice_Rente_education.pdf",
+  noticeSUP:     "documents/Notice_SUP-PRAGA.pdf",
+  noticeSenior:  "documents/Notice_PRAGASENIOR.pdf"
+};
+const TELEPHONE = "01 81 69 36 30";
+</script>
+<style>
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root {
+    --blue:#233C7D; --blue-dark:#1A2D60; --blue-mid:#2E4E9F;
+    --blue-pale:#EBF0FA; --blue-light:#C6D2EE;
+    --fuchsia:#C42873; --fuchsia-dark:#9E1F5C;
+    --fuchsia-pale:#FAEAF2; --fuchsia-light:#F0C0D8;
+    --n900:#1C1C1E; --n700:#3A3A3C; --n500:#636366;
+    --n300:#C7C7CC; --n100:#F2F2F7; --n50:#F8F8FB; --white:#FFFFFF;
+    --r-sm:6px; --r-md:10px; --r-lg:16px;
+    --shadow:0 2px 12px rgba(35,60,125,0.08),0 1px 3px rgba(35,60,125,0.05);
+  }
+  html { font-size:16px; }
+  body { font-family:'Raleway',Arial,sans-serif; background:var(--n100); color:var(--n900); line-height:1.6; min-height:100vh; }
+
+  .hero { background:var(--blue); padding:3rem 2rem 3.75rem; text-align:center; position:relative; overflow:hidden; }
+  .hero-deco { position:absolute; border-radius:50%; background:rgba(255,255,255,0.04); pointer-events:none; }
+  .d1 { width:320px; height:320px; top:-120px; right:-80px; }
+  .d2 { width:200px; height:200px; bottom:-90px; left:-50px; }
+  .hero-eyebrow { display:inline-block; border:1px solid rgba(196,40,115,0.5); background:rgba(196,40,115,0.12); color:#F0A0CC; font-size:10px; font-weight:600; letter-spacing:0.18em; text-transform:uppercase; padding:5px 16px; border-radius:20px; margin-bottom:1.1rem; }
+  .hero h1 { font-size:clamp(1.6rem,4vw,2.25rem); font-weight:700; color:var(--white); margin-bottom:0.6rem; line-height:1.25; }
+  .hero h1 span { color:#F0A0CC; }
+  .hero p { font-size:0.975rem; color:rgba(255,255,255,0.7); max-width:520px; margin:0 auto; }
+
+  .main { max-width:860px; margin:0 auto; padding:2.5rem 1.5rem 4rem; }
+
+  .step { display:flex; align-items:center; gap:10px; font-size:0.72rem; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:0.14em; margin:0 0 1rem; }
+  .step .num { width:24px; height:24px; border-radius:12px; background:var(--blue); color:var(--white); display:flex; align-items:center; justify-content:center; font-size:0.75rem; letter-spacing:0; }
+
+  /* Choix du statut */
+  .statuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:2.25rem; }
+  .statut { background:var(--white); border:2px solid transparent; border-radius:var(--r-lg); box-shadow:var(--shadow); padding:1.25rem 1.1rem 1.15rem; text-align:left; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; gap:10px; transition:border-color .15s, transform .15s; }
+  .statut:hover { border-color:var(--blue-light); transform:translateY(-1px); }
+  .statut:focus-visible { outline:3px solid rgba(35,60,125,0.25); outline-offset:2px; }
+  .statut .ico { width:44px; height:44px; border-radius:22px; background:var(--blue-pale); display:flex; align-items:center; justify-content:center; }
+  .statut .ico svg { width:22px; height:22px; stroke:var(--blue); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .statut b { font-size:1rem; color:var(--blue); line-height:1.3; }
+  .statut small { font-size:0.82rem; color:var(--n500); line-height:1.45; }
+  .statut[aria-pressed="true"] { border-color:var(--fuchsia); background:var(--fuchsia-pale); }
+  .statut[aria-pressed="true"] .ico { background:var(--fuchsia); }
+  .statut[aria-pressed="true"] .ico svg { stroke:var(--white); }
+
+  /* Contenu par statut */
+  .panel { display:none; }
+  .panel.active { display:block; animation:fade .25s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none; } }
+
+  .intro { background:var(--blue-pale); border:1.5px solid var(--blue-light); border-radius:var(--r-lg); padding:1.05rem 1.35rem; margin-bottom:1.5rem; font-size:0.9rem; color:var(--blue-dark); line-height:1.65; }
+  .intro strong { color:var(--blue); }
+
+  .card { background:var(--white); border-radius:var(--r-lg); box-shadow:var(--shadow); border:1px solid rgba(35,60,125,0.07); padding:1.5rem 1.6rem; margin-bottom:1.25rem; }
+  .card-title { font-size:0.72rem; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.4rem; }
+  .card-lead { font-size:0.875rem; color:var(--n500); margin-bottom:1.1rem; }
+
+  .docs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .doc { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1.5px solid var(--n100); border-radius:var(--r-md); text-decoration:none; color:var(--n900); transition:border-color .15s, background .15s; }
+  .docs .doc:only-child { grid-column:1 / -1; }
+  .doc:hover { border-color:var(--fuchsia-light); background:var(--fuchsia-pale); }
+  .doc .pdf { width:38px; height:38px; flex-shrink:0; border-radius:8px; background:var(--fuchsia-pale); color:var(--fuchsia); font-size:0.68rem; font-weight:700; display:flex; align-items:center; justify-content:center; letter-spacing:.04em; }
+  .doc b { display:block; font-size:0.9rem; font-weight:600; line-height:1.35; }
+  .doc span.sub { display:block; font-size:0.76rem; color:var(--n500); }
+  .doc .dl { margin-left:auto; flex-shrink:0; }
+  .doc .dl svg { width:18px; height:18px; stroke:var(--fuchsia); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+  .sims { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .sim { display:flex; flex-direction:column; gap:6px; padding:1.1rem 1.2rem; border-radius:var(--r-md); background:var(--blue); color:var(--white); text-decoration:none; transition:background .15s; position:relative; }
+  .sim:hover { background:var(--blue-dark); }
+  .sim b { font-size:1rem; line-height:1.3; padding-right:28px; }
+  .sim span { font-size:0.8rem; color:rgba(255,255,255,0.75); line-height:1.45; }
+  .sim .go { position:absolute; right:16px; top:16px; font-size:1.3rem; line-height:1; color:#F0A0CC; font-weight:700; }
+  .sim.single { grid-column:1 / -1; }
+
+  .contact { text-align:center; font-size:0.85rem; color:var(--n500); margin-top:2rem; }
+  .contact strong { color:var(--blue); }
+  .placeholder { text-align:center; color:var(--n500); font-size:0.9rem; padding:1.5rem 1rem; border:1.5px dashed var(--n300); border-radius:var(--r-lg); }
+
+  @media(max-width:700px){
+    .statuts { grid-template-columns:1fr; gap:10px; }
+    .statut { flex-direction:row; align-items:center; gap:14px; padding:1rem; }
+    .statut .ico { flex-shrink:0; }
+    .docs, .sims { grid-template-columns:1fr; }
+    .card { padding:1.25rem; }
+    .main { padding:1.75rem 1rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-deco d1"></div>
+  <div class="hero-deco d2"></div>
+  <span class="hero-eyebrow">PRAGA Assurances · Espace personnel</span>
+  <h1>Notices d’information <span>et&nbsp;simulateurs de&nbsp;cotisation</span></h1>
+  <p>Indiquez votre situation pour consulter les notices d’information et estimer votre cotisation.</p>
+</section>
+
+<main class="main">
+
+  <div class="step"><span class="num">1</span>Votre situation</div>
+  <div class="statuts" role="group" aria-label="Votre situation">
+    <button class="statut" data-statut="activite" aria-pressed="false" aria-controls="p-activite">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+      <span><b>Je suis agent général en activité</b><br><small>PRAGA 100 %, rentes et surcomplémentaire SUP-PRAGA</small></span>
+    </button>
+    <button class="statut" data-statut="cessation" aria-pressed="false" aria-controls="p-cessation">
+      <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/></svg></span>
+      <span><b>Je cesse ou j’ai cessé mon activité</b><br><small>Retraite, départ de la profession ou conjoint survivant : complémentaire santé PRAGASENIOR</small></span>
+    </button>
+  </div>
+
+  <div class="placeholder" id="placeholder">Sélectionnez votre situation ci-dessus pour afficher vos notices d’information et vos simulateurs.</div>
+
+  <!-- ===== AGENT EN ACTIVITÉ ===== -->
+  <section class="panel" id="p-activite">
+    <div class="intro">En tant qu’agent général d’assurance, vous êtes obligatoirement affilié au contrat santé <strong>PRAGA 100 %</strong> et aux contrats de prévoyance <strong>Rente de conjoint survivant</strong> et <strong>Rente éducation</strong>. Vous pouvez renforcer vos remboursements avec la surcomplémentaire facultative <strong>SUP-PRAGA</strong>.</div>
+
+    <div class="step"><span class="num">2</span>Vos notices d’information</div>
+    <div class="card">
+      <p class="card-lead">Avant de simuler votre cotisation, prenez connaissance des garanties et des conditions de vos contrats.</p>
+      <div class="docs">
+        <a class="doc" data-doc="notice100" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information PRAGA 100 %</b><span class="sub">Complémentaire santé</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+        <a class="doc" data-doc="noticeRCS" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information Rente de conjoint survivant</b><span class="sub">Prévoyance</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+        <a class="doc" data-doc="noticeRE" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information Rente éducation</b><span class="sub">Prévoyance</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+        <a class="doc" data-doc="noticeSUP" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information SUP-PRAGA</b><span class="sub">Surcomplémentaire facultative</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+      </div>
+    </div>
+
+    <div class="step"><span class="num">3</span>Vos simulateurs</div>
+    <div class="card">
+      <div class="sims">
+        <a class="sim" data-sim="agent"><span class="go">›</span><b>Simuler ma cotisation agent en activité</b><span>PRAGA 100 %, Rente de conjoint survivant et Rente éducation, à partir de vos commissions</span></a>
+        <a class="sim" data-sim="sup"><span class="go">›</span><b>Simuler ma cotisation SUP-PRAGA</b><span>Formules 200 % ou 300 %, selon l’âge de chaque bénéficiaire</span></a>
+      </div>
+    </div>
+</section>
+
+  <!-- ===== CESSATION D'ACTIVITÉ OU ACTIVITÉ CESSÉE ===== -->
+  <section class="panel" id="p-cessation">
+    <div class="intro"><strong>Vous allez cesser votre activité ?</strong> Vous restez couvert par le PRAGA 100 % jusqu’au 31 décembre de l’année de votre départ. À partir du 1er janvier, vous pouvez adhérer à <strong>PRAGASENIOR</strong>, pour vous et vos proches : retournez votre bulletin d’adhésion en décembre au plus tard pour être couvert sans interruption.<br><strong>Vous avez déjà cessé votre activité ?</strong> Estimez la cotisation d’une autre formule PRAGASENIOR. Pour passer à la formule supérieure au 1er janvier, votre demande doit nous parvenir avant le 1er novembre.</div>
+
+    <div class="step"><span class="num">2</span>Vos notices d’information</div>
+    <div class="card">
+      <p class="card-lead">Avant de simuler votre cotisation, prenez connaissance des garanties et des conditions d’adhésion.</p>
+      <div class="docs">
+        <a class="doc" data-doc="noticeSenior" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information PRAGASENIOR</b><span class="sub">Formules 100 %, 200 % et 300 %</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+      </div>
+    </div>
+
+    <div class="step"><span class="num">3</span>Votre simulateur</div>
+    <div class="card">
+      <div class="sims">
+        <a class="sim single" data-sim="senior"><span class="go">›</span><b>Simuler ma cotisation PRAGASENIOR</b><span>Formule 100 %, 200 % ou 300 %, selon votre âge et celui de vos proches</span></a>
+      </div>
+    </div>
+</section>
+
+  <p class="contact">Une question ? Contactez-nous au <strong id="tel"></strong>, choix 2.</p>
+</main>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-doc]').forEach(a => { a.href = DOCUMENTS[a.dataset.doc] || '#'; });
+  document.querySelectorAll('[data-sim]').forEach(a => { a.href = SIMULATEURS[a.dataset.sim] || '#'; });
+  document.getElementById('tel').textContent = TELEPHONE;
+
+  const buttons = document.querySelectorAll('.statut');
+  const panels = document.querySelectorAll('.panel');
+  const placeholder = document.getElementById('placeholder');
+
+  function show(statut, scroll){
+    const panel = document.getElementById('p-' + statut);
+    if (!panel) return;
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.statut === statut ? 'true' : 'false'));
+    panels.forEach(p => p.classList.toggle('active', p === panel));
+    placeholder.style.display = 'none';
+    // mémorise le choix dans l'adresse : le bouton « Retour » du navigateur ramène au même statut
+    if (location.hash !== '#' + statut) history.replaceState(null, '', '#' + statut);
+    if (scroll) panel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.statut, window.innerWidth <= 700)));
+  const initial = location.hash.replace('#','');
+  if (initial) show(initial, false);
+})();
+</script>
+</body>
+</html>
