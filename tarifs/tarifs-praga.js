@@ -2,7 +2,8 @@
 //  TARIFS PRAGA ASSURANCES — FICHIER UNIQUE POUR TOUS LES SIMULATEURS
 // ============================================================================
 //  Ce fichier est lu par : SUP-PRAGA, PRAGASENIOR, Agent Général,
-//  la fiche de liquidation-réversion et le simulateur MALI.
+//  la fiche de liquidation-réversion, le simulateur MALI
+//  et le simulateur Prévoyance Stagiaires.
 //
 //  AJOUTER UNE NOUVELLE ANNÉE (ex. 2028) :
 //    1. Dans chaque rubrique ci-dessous, copier le bloc de l'année la plus récente
@@ -26,12 +27,17 @@ window.PRAGA_TARIFS = {
   // --------------------------------------------------------------------------
   // 1. RÉFÉRENTIEL RÉGLEMENTAIRE (une ligne par année)
   //    pass           : plafond annuel de la Sécurité Sociale (€)
-  //    plafondRCO     : plafond RCO des agents généraux (€)
+  //    plafondRCO     : plafond RCO des agents généraux (€), aussi appelé plafond du
+  //                     régime PRAGA (Agent Général et Prévoyance Stagiaires)
   //    valeurPointRCO : valeur du point RCO (€)
+  //    Une valeur pas encore connue peut être laissée de côté : on la complète
+  //    dès sa publication (ex. 2027 ci-dessous).
   // --------------------------------------------------------------------------
   referentiel: {
+    2024: { plafondRCO: 570340 },
+    2025: { plafondRCO: 601709 },
     2026: { pass: 48060, plafondRCO: 625777, valeurPointRCO: 0.4123 },
-    // 2027: { pass: 00000, plafondRCO: 000000, valeurPointRCO: 0.0000 },
+    2027: { plafondRCO: 649557 },   // PASS et valeur du point 2027 à compléter dès publication
   },
 
   // --------------------------------------------------------------------------
@@ -528,5 +534,20 @@ window.PRAGA_TARIFS = {
     { du: "1967-01-01", au: "1967-12-31", ans: 63, mois: 9 },
     { du: "1968-01-01", au: "2099-12-31", ans: 64, mois: 0 },   // 1968 et générations suivantes
   ],
+
+  // --------------------------------------------------------------------------
+  // 8. PRÉVOYANCE STAGIAIRES (simulateur interne du service Gestion)
+  //    Plafond du régime PRAGA = plafond RCO de l'année, lu dans le référentiel (rubrique 1).
+  //    Base Décès / IAD = 8/12 du plafond ;
+  //    base Invalidité permanente / ITT et ITT = 10 % de la base Décès / IAD.
+  //    taux     : taux annuels TTC en %. Repris d'une année sur l'autre tant qu'ils ne
+  //               changent pas : n'ajouter une année qu'en cas de changement.
+  //    Prime = durée du stage en jours × cotisation annuelle ÷ 365 (année du début du stage).
+  // --------------------------------------------------------------------------
+  prevoyanceStagiaires: {
+    taux: {
+      2024: { decesIad: 0.19, invaliditeItt: 0.34, itt: 0.09 },
+    },
+  },
 
 };
