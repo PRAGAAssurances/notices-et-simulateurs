@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Contrôle des tarifs PRAGA</title>
+<link rel="preload" href="fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/raleway-latin-wght-normal.woff2") format("woff2");}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{--blue:#233C7D;--blue-pale:#EBF0FA;--blue-light:#C6D2EE;--fuchsia:#C42873;--fuchsia-pale:#FAEAF2;--green:#1E7B4F;--green-pale:#E6F4EC;--orange:#A35A00;--orange-pale:#FFF3E0;--n50:#F7F8FA;--n100:#EDEFF3;--n300:#C9CED8;--n500:#6B7280;--n700:#374151;--n900:#111827;}
+  body{font-family:'Raleway',sans-serif;font-variant-numeric:lining-nums;background:var(--n50);color:var(--n900);line-height:1.5;}
+  button,input,select{font-family:inherit;font-variant-numeric:inherit;}
+  header{background:var(--blue);color:#fff;padding:1.75rem 1.25rem;}
+  header h1{font-size:1.5rem;font-weight:700;}
+  header p{opacity:.85;font-size:.92rem;margin-top:.3rem;}
+  main{max-width:1000px;margin:0 auto;padding:1.25rem;}
+  .card{background:#fff;border:1px solid var(--n100);border-radius:14px;padding:1.25rem 1.4rem;margin-bottom:1.1rem;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  h2{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:.9rem;}
+  .source{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;}
+  .btn{border:1.5px solid var(--blue);background:var(--blue);color:#fff;border-radius:10px;padding:.6rem 1rem;font-weight:600;font-size:.9rem;cursor:pointer;}
+  .btn.sec{background:#fff;color:var(--blue);}
+  .muted{color:var(--n500);font-size:.85rem;}
+  .verdict{border-radius:12px;padding:1rem 1.2rem;font-weight:700;font-size:1.05rem;}
+  .verdict small{display:block;font-weight:500;font-size:.85rem;margin-top:.2rem;}
+  .v-ok{background:var(--green-pale);color:var(--green);}
+  .v-warn{background:var(--orange-pale);color:var(--orange);}
+  .v-ko{background:var(--fuchsia-pale);color:var(--fuchsia);}
+  ul.msgs{list-style:none;}
+  ul.msgs li{padding:.45rem .6rem;border-radius:8px;margin-bottom:.3rem;font-size:.88rem;}
+  li.ko{background:var(--fuchsia-pale);color:#9E1F5C;}
+  li.warn{background:var(--orange-pale);color:var(--orange);}
+  li.ok{background:var(--green-pale);color:var(--green);}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;}
+  th,td{padding:.4rem .55rem;border-bottom:1px solid var(--n100);text-align:right;white-space:nowrap;}
+  th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--n500);}
+  th:first-child,td:first-child{text-align:left;}
+  td.ko{background:var(--fuchsia-pale);color:#9E1F5C;font-weight:700;}
+  td.warn{background:var(--orange-pale);color:var(--orange);font-weight:700;}
+  .scroll{overflow-x:auto;}
+  .years{display:flex;flex-wrap:wrap;gap:.4rem;}
+  .chip{background:var(--blue-pale);color:var(--blue);border-radius:999px;padding:.15rem .65rem;font-size:.8rem;font-weight:600;}
+  .chip.none{background:var(--n100);color:var(--n500);}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;}
+  .prod{border:1px solid var(--n100);border-radius:10px;padding:.7rem .85rem;}
+  .prod b{display:block;font-size:.9rem;margin-bottom:.35rem;}
+  select{height:38px;border:1.5px solid var(--n300);border-radius:8px;padding:0 .6rem;font-size:.9rem;}
+  .legend{font-size:.8rem;color:var(--n500);margin:.5rem 0;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Contrôle du fichier des tarifs PRAGA</h1>
+  <p>Vérifie le fichier <code>tarifs/tarifs-praga.js</code> utilisé par tous les simulateurs. Page interne, non référencée.</p>
+</header>
+<main>
+
+  <div class="card">
+    <h2>Fichier contrôlé</h2>
+    <div class="source">
+      <button class="btn" id="btnEnLigne">Contrôler le fichier en ligne</button>
+      <button class="btn sec" id="btnLocal">Contrôler un fichier de mon ordinateur…</button>
+      <input type="file" id="fichierLocal" accept=".js,text/javascript" hidden>
+    </div>
+    <p class="muted" style="margin-top:.6rem" id="sourceInfo">—</p>
+  </div>
+
+  <div class="card"><div id="verdict" class="verdict">Contrôle en cours…</div></div>
+
+  <div class="card">
+    <h2>Années disponibles</h2>
+    <div class="grid2" id="annees"></div>
+  </div>
+
+  <div class="card">
+    <h2>Anomalies et points d'attention</h2>
+    <ul class="msgs" id="messages"></ul>
+  </div>
+
+  <div class="card" id="testsCard">
+    <h2>Simulations de référence (simulateurs en ligne)</h2>
+    <p class="muted" style="margin-bottom:.7rem">Les vrais simulateurs sont ouverts en arrière-plan et recalculent des cas dont le résultat est connu. Un écart signale qu'une année déjà publiée a été modifiée par erreur.</p>
+    <ul class="msgs" id="tests"><li class="warn">Lancement…</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>Relecture d'une grille — évolution par rapport à l'année précédente</h2>
+    <div class="source">
+      <select id="grilleProduit">
+        <option value="sup">SUP-PRAGA (annuel)</option>
+        <option value="senior-moins62">PRAGASENIOR — 100 % moins de 62 ans (mensuel)</option>
+        <option value="senior-plus62_100">PRAGASENIOR — 100 % 62 ans et plus (mensuel)</option>
+        <option value="senior-options">PRAGASENIOR — options 200 % / 300 % (mensuel)</option>
+      </select>
+      <select id="grilleAnnee"></select>
+    </div>
+    <p class="legend">En orange : hausse supérieure à 15 % ou tarif inférieur à celui de l'âge précédent. En rose : baisse par rapport à l'année précédente.</p>
+    <div class="scroll" id="grille"></div>
+  </div>
+
+</main>
+<script>
+// ============================================================================
+//  CHARGEMENT DU FICHIER
+// ============================================================================
+let T = null;                 // tarifs contrôlés
+const $ = id => document.getElementById(id);
+const fmt = n => (typeof n === 'number' && isFinite(n)) ? n.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:4}) : '—';
+const isNum = v => typeof v === 'number' && isFinite(v);
+
+function charger(src, libelle) {
+  return new Promise(resolve => {
+    delete window.PRAGA_TARIFS;
+    let erreur = null;
+    const onErr = e => { erreur = e; e.preventDefault && e.preventDefault(); };
+    window.addEventListener('error', onErr);
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = s.onerror = ev => {
+      window.removeEventListener('error', onErr);
+      s.remove();
+      if (ev.type === 'error' && !erreur) erreur = { message: "fichier introuvable ou inaccessible" };
+      resolve({ tarifs: window.PRAGA_TARIFS || null, erreur, libelle });
+    };
+    document.head.appendChild(s);
+  });
+}
+
+async function controlerEnLigne() {
+  const r = await charger('tarifs/tarifs-praga.js?t=' + Date.now(), 'fichier en ligne');
+  $('sourceInfo').textContent = 'Fichier en ligne : notices-et-simulateurs/tarifs/tarifs-praga.js';
+  afficher(r, true);
+}
+$('btnEnLigne').onclick = controlerEnLigne;
+$('btnLocal').onclick = () => $('fichierLocal').click();
+$('fichierLocal').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f);
+  const r = await charger(url, f.name);
+  URL.revokeObjectURL(url);
+  $('sourceInfo').textContent = `Fichier de l'ordinateur : ${f.name} (non encore en ligne — les simulations de référence ne s'appliquent qu'au fichier en ligne).`;
+  afficher(r, false);
+  e.target.value = '';
+};
+
+// ============================================================================
+//  CONTRÔLES
+// ============================================================================
+function controler(T) {
+  const msgs = [];
+  const ko = m => msgs.push(['ko', m]), warn = m => msgs.push(['warn', m]);
+  const aujourdHui = new Date(), an = aujourdHui.getFullYear();
+  const rubriques = ['referentiel', 'ficheReversion', 'agentGeneral', 'supPraga', 'pragaSenior'];
+  rubriques.forEach(r => { if (!T[r]) ko(`Rubrique « ${r} » absente du fichier.`); });
+  const ref = T.referentiel || {};
+
+  // Référentiel
+  Object.entries(ref).forEach(([y, r]) => {
+    if (!isNum(r.pass) || r.pass < 30000 || r.pass > 80000) ko(`Référentiel ${y} : PASS manquant ou improbable (${r.pass}).`);
+    if (!isNum(r.plafondRCO) || r.plafondRCO < 100000) ko(`Référentiel ${y} : plafond RCO manquant ou improbable (${r.plafondRCO}).`);
+    if (!isNum(r.valeurPointRCO) || r.valeurPointRCO <= 0.1 || r.valeurPointRCO > 2) ko(`Référentiel ${y} : valeur du point RCO manquante ou improbable (${r.valeurPointRCO}).`);
+    const p = ref[+y - 1];
+    if (p && isNum(r.pass) && isNum(p.pass) && (r.pass < p.pass || r.pass > p.pass * 1.1)) warn(`Référentiel ${y} : PASS ${r.pass} contre ${p.pass} en ${+y - 1} — à vérifier.`);
+  });
+  if (!ref[an]) warn(`Référentiel ${an} (PASS, plafond RCO, valeur du point) non renseigné : la fiche de liquidation utilise les valeurs de la dernière année disponible.`);
+
+  // Fiche réversion
+  Object.entries(T.ficheReversion || {}).forEach(([y, f]) => {
+    ['tauxReversion', 'tauxRCS', 'tauxRE'].forEach(k => { if (!isNum(f[k])) ko(`Fiche réversion ${y} : « ${k} » manquant ou non numérique.`); });
+    if (!ref[y]) warn(`Fiche réversion ${y} : pas de référentiel ${y} (PASS, point) correspondant.`);
+  });
+
+  // Agent général
+  Object.entries(T.agentGeneral || {}).forEach(([y, d]) => {
+    const rR = ref[d.anneePlafondRCO], rP = ref[d.anneePASS];
+    if (!rR || !isNum(rR.plafondRCO)) ko(`Agent général ${y} : le plafond RCO ${d.anneePlafondRCO} n'existe pas dans le référentiel.`);
+    if (!rP || !isNum(rP.pass)) ko(`Agent général ${y} : le PASS ${d.anneePASS} n'existe pas dans le référentiel.`);
+    if (d.plancher !== null && d.plancher !== undefined && !isNum(d.plancher.montant)) ko(`Agent général ${y} : montant du plancher invalide.`);
+    if (!Array.isArray(d.contrats) || d.contrats.length !== 3) ko(`Agent général ${y} : 3 contrats attendus.`);
+    (d.contrats || []).forEach(c => {
+      if (![c.tauxContractuel, c.tauxAppel, c.tauxEffectif].every(isNum)) { ko(`Agent général ${y} — ${c.nom} : taux manquant.`); return; }
+      if (Math.abs(c.tauxContractuel * c.tauxAppel / 100 - c.tauxEffectif) > 0.005) warn(`Agent général ${y} — ${c.nom} : taux effectif ${c.tauxEffectif} % ≠ ${c.tauxContractuel} % × ${c.tauxAppel} %.`);
+    });
+  });
+
+  // SUP-PRAGA
+  const sup = T.supPraga || {};
+  Object.entries(sup.parAge || {}).forEach(([y, d]) => {
+    const paire = (v, lib) => {
+      if (!Array.isArray(v) || v.length !== 2 || !v.every(isNum)) { ko(`SUP ${y} : ${lib} — 2 montants attendus [200 %, 300 %].`); return false; }
+      if (v[1] <= v[0]) warn(`SUP ${y} : ${lib} — l'option 300 % (${fmt(v[1])}) n'est pas supérieure à l'option 200 % (${fmt(v[0])}).`);
+      return true;
+    };
+    paire(d.enfant, 'enfant'); paire(d.plus90, '90 ans et plus');
+    let prec = null;
+    for (let a = 21; a <= 89; a++) {
+      const v = (d.parAge || {})[a];
+      if (!v) { ko(`SUP ${y} : âge ${a} manquant.`); prec = null; continue; }
+      if (!paire(v, `${a} ans`)) { prec = null; continue; }
+      if (prec) [0, 1].forEach(i => { if (v[i] < prec[i]) warn(`SUP ${y} : à ${a} ans, l'option ${i ? 300 : 200} % (${fmt(v[i])}) est inférieure à ${a - 1} ans (${fmt(prec[i])}).`); });
+      prec = v;
+    }
+    const extra = Object.keys(d.parAge || {}).filter(a => a < 21 || a > 89);
+    if (extra.length) warn(`SUP ${y} : âges inattendus dans parAge : ${extra.join(', ')}.`);
+  });
+  Object.entries(sup.parTranche || {}).forEach(([y, rows]) => {
+    if (!Array.isArray(rows) || rows.length !== 10 || !rows.every(r => Array.isArray(r) && r.length === 2 && r.every(isNum))) ko(`SUP ${y} (par tranche) : 10 lignes de 2 montants attendues.`);
+  });
+
+  // PRAGASENIOR
+  const grilles = { moins62: ['mensuelle'], plus62_100: ['mensuelle'], options: ['m200', 'm300'] };
+  Object.entries(T.pragaSenior || {}).forEach(([y, d]) => {
+    Object.entries(grilles).forEach(([g, champs]) => {
+      const rows = d[g];
+      if (!Array.isArray(rows) || !rows.length) { ko(`PRAGASENIOR ${y} : grille « ${g} » absente.`); return; }
+      let prec = null;
+      rows.forEach((r, i) => {
+        if (!isNum(r.min) || !isNum(r.max) || r.max < r.min) ko(`PRAGASENIOR ${y} — ${g} : ligne ${i + 1} (min/max) invalide.`);
+        if (prec && r.min !== prec.max + 1) ko(`PRAGASENIOR ${y} — ${g} : trou ou chevauchement entre ${prec.max} et ${r.min} ans.`);
+        champs.forEach(c => {
+          if (!isNum(r[c]) || r[c] <= 0) ko(`PRAGASENIOR ${y} — ${g} : « ${c} » manquant à ${r.min} ans.`);
+          else if (prec && isNum(prec[c]) && r[c] < prec[c]) warn(`PRAGASENIOR ${y} — ${g} : à ${r.min} ans, ${c} (${fmt(r[c])}) est inférieur à l'âge précédent (${fmt(prec[c])}).`);
+        });
+        if (g === 'options' && isNum(r.m200) && isNum(r.m300) && r.m300 <= r.m200) warn(`PRAGASENIOR ${y} — options : à ${r.min} ans, 300 % ≤ 200 %.`);
+        prec = r;
+      });
+      if (prec && prec.max < 120) ko(`PRAGASENIOR ${y} — ${g} : la dernière ligne doit couvrir « et plus » (max: 200).`);
+    });
+  });
+
+  // Année suivante attendue en fin d'année
+  if (aujourdHui.getMonth() >= 10) {
+    const s = an + 1;
+    if (!(T.agentGeneral || {})[s]) warn(`Agent général : barème ${s} pas encore saisi.`);
+    if (!(sup.parAge || {})[s]) warn(`SUP-PRAGA : tarifs ${s} pas encore saisis.`);
+    if (!(T.pragaSenior || {})[s]) warn(`PRAGASENIOR : tarifs ${s} pas encore saisis.`);
+    if (!ref[s]) warn(`Référentiel ${s} (PASS, plafond RCO, valeur du point) pas encore saisi — à compléter dès la publication des valeurs officielles.`);
+  }
+  return msgs;
+}
+
+// ============================================================================
+//  AFFICHAGE
+// ============================================================================
+function afficher(r, enLigne) {
+  T = r.tarifs;
+  const v = $('verdict'), ul = $('messages');
+  ul.innerHTML = ''; $('annees').innerHTML = '';
+  if (!T) {
+    const e = r.erreur || {};
+    v.className = 'verdict v-ko';
+    v.innerHTML = `Le fichier ne peut pas être lu : les simulateurs afficheraient « tarifs indisponibles ».` +
+      `<small>${e.message || 'Erreur inconnue'}${e.lineno ? ` — ligne ${e.lineno}` : ''}. Cause fréquente : virgule, accolade ou crochet manquant, ou virgule décimale (12,5 au lieu de 12.5) près de cette ligne.</small>`;
+    $('tests').innerHTML = '<li class="warn">Non lancées : fichier illisible.</li>';
+    $('grille').innerHTML = '';
+    return;
+  }
+  const msgs = controler(T);
+  const nKo = msgs.filter(m => m[0] === 'ko').length, nWarn = msgs.length - nKo;
+  v.className = 'verdict ' + (nKo ? 'v-ko' : nWarn ? 'v-warn' : 'v-ok');
+  v.innerHTML = (nKo ? `${nKo} erreur${nKo > 1 ? 's' : ''} bloquante${nKo > 1 ? 's' : ''} à corriger avant mise en ligne`
+                     : nWarn ? `Fichier lisible — ${nWarn} point${nWarn > 1 ? 's' : ''} à vérifier`
+                             : 'Fichier valide — aucune anomalie détectée')
+              + `<small>Mise à jour indiquée dans le fichier : ${T.miseAJour || 'non renseignée'}</small>`;
+  ul.innerHTML = msgs.length ? msgs.map(([c, m]) => `<li class="${c}">${m}</li>`).join('') : '<li class="ok">Aucune anomalie.</li>';
+
+  const blocs = [
+    ['Référentiel (PASS, RCO, point)', T.referentiel], ['Fiche liquidation-réversion', T.ficheReversion],
+    ['Agent général', T.agentGeneral], ['SUP-PRAGA', Object.assign({}, (T.supPraga || {}).parTranche, (T.supPraga || {}).parAge)],
+    ['PRAGASENIOR', T.pragaSenior]];
+  $('annees').innerHTML = blocs.map(([lib, o]) => {
+    const ys = Object.keys(o || {}).sort();
+    return `<div class="prod"><b>${lib}</b><div class="years">${ys.length ? ys.map(y => `<span class="chip">${y}</span>`).join('') : '<span class="chip none">aucune</span>'}</div></div>`;
+  }).join('');
+
+  majSelectAnnees();
+  if (enLigne) lancerTests(); else $('tests').innerHTML = '<li class="warn">Non lancées pour un fichier de l\'ordinateur : mettez-le en ligne puis cliquez sur « Contrôler le fichier en ligne ».</li>';
+}
+
+// ---------- Relecture d'une grille ----------
+function grilleDe(prod, y) {
+  if (!T) return null;
+  if (prod === 'sup') {
+    const d = ((T.supPraga || {}).parAge || {})[y]; if (!d) return null;
+    const rows = [['Enfant', d.enfant]];
+    for (let a = 21; a <= 89; a++) rows.push([`${a} ans`, (d.parAge || {})[a]]);
+    rows.push(['90 ans et +', d.plus90]);
+    return { cols: ['Option 200 %', 'Option 300 %'], rows: rows.map(([l, v]) => [l, v || []]) };
+  }
+  const g = prod.split('-')[1];
+  const d = ((T.pragaSenior || {})[y] || {})[g]; if (!d) return null;
+  const champs = g === 'options' ? ['m200', 'm300'] : ['mensuelle'];
+  return { cols: g === 'options' ? ['Surcot. 200 %', 'Surcot. 300 %'] : ['Mensuelle 100 %'],
+           rows: d.map(r => [r.max >= 120 ? `${r.min} ans et +` : (r.min === r.max ? `${r.min} ans` : `${r.min}–${r.max} ans`), champs.map(c => r[c])]) };
+}
+function majSelectAnnees() {
+  const prod = $('grilleProduit').value;
+  const src = prod === 'sup' ? ((T || {}).supPraga || {}).parAge : (T || {}).pragaSenior;
+  const ys = Object.keys(src || {}).sort().reverse();
+  $('grilleAnnee').innerHTML = ys.map(y => `<option>${y}</option>`).join('');
+  dessinerGrille();
+}
+function dessinerGrille() {
+  const prod = $('grilleProduit').value, y = +$('grilleAnnee').value;
+  const cur = grilleDe(prod, y), prev = grilleDe(prod, y - 1);
+  if (!cur) { $('grille').innerHTML = '<p class="muted">Aucune grille.</p>'; return; }
+  const prevMap = new Map((prev ? prev.rows : []).map(r => [r[0], r[1]]));
+  let h = `<table><thead><tr><th>Âge</th>${cur.cols.map(c => `<th>${c} ${y}</th>${prev ? `<th>${y - 1}</th><th>Évol.</th>` : ''}`).join('')}</tr></thead><tbody>`;
+  let precVals = null;
+  cur.rows.forEach(([lib, vals]) => {
+    const pv = prevMap.get(lib) || [];
+    h += `<tr><td>${lib}</td>`;
+    cur.cols.forEach((_, i) => {
+      const v = vals[i], p = pv[i];
+      const baisseAge = precVals && isNum(precVals[i]) && isNum(v) && v < precVals[i];
+      h += `<td class="${!isNum(v) ? 'ko' : baisseAge ? 'warn' : ''}">${fmt(v)}</td>`;
+      if (prev) {
+        const ev = isNum(v) && isNum(p) ? (v / p - 1) * 100 : null;
+        const cls = ev === null ? '' : ev < 0 ? 'ko' : ev > 15 ? 'warn' : '';
+        h += `<td>${fmt(p)}</td><td class="${cls}">${ev === null ? '—' : (ev >= 0 ? '+' : '') + ev.toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' %'}</td>`;
+      }
+    });
+    h += '</tr>';
+    if (lib !== 'Enfant') precVals = vals;
+  });
+  $('grille').innerHTML = h + '</tbody></table>' + (prev ? '' : `<p class="muted" style="margin-top:.5rem">Pas de comparaison : aucune grille ${y - 1} dans le même format.</p>`);
+}
+$('grilleProduit').onchange = majSelectAnnees;
+$('grilleAnnee').onchange = dessinerGrille;
+
+// ============================================================================
+//  SIMULATIONS DE RÉFÉRENCE — les vrais simulateurs, ouverts en arrière-plan
+//  (valeurs attendues des années déjà publiées ; à compléter chaque année si souhaité)
+// ============================================================================
+const TESTS = [
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2026 — 45 ans', js: w => w.getTarifAnnee(2026, 45, w.eval('QUALITES')[0]), att: v => v.c200 === 280.6 && v.c300 === 692.92, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2026 — enfant', js: w => w.getTarifAnnee(2026, 10, w.eval('QUALITES')[2]), att: v => v.c200 === 195.62 && v.c300 === 441.27, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 — 62 ans', js: w => w.getTarifAnnee(2027, 62, w.eval('QUALITES')[0]), att: v => v.c200 === 437.28 && v.c300 === 1049.52, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 — enfant 21 ans', js: w => w.getTarifAnnee(2027, 21, w.eval('QUALITES')[2]), att: v => v.c200 === 211.32 && v.c300 === 475.68, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 — 95 ans', js: w => w.getTarifAnnee(2027, 95, w.eval('QUALITES')[0]), att: v => v.c200 === 612.48 && v.c300 === 1321.32, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR — couple 1955/1958, effet 01/01/2026', js: w => senior(w, '2026-01-01', ['1955', '1958']), att: v => v === '1 102,08 € | 1 953,36 € | 3 132,00 €' },
+  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR — couple 1955/1958, effet 01/03/2027', js: w => senior(w, '2027-03-01', ['1955', '1958']), att: v => v === '994,46 € | 1 775,64 € | 2 850,18 €' },
+  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR — 1970/1972 + enfant 2010, effet 01/01/2027', js: w => senior(w, '2027-01-01', ['1970', '1972', '2010']), att: v => v === '1 779,24 € | 2 792,16 € | 4 251,36 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2026 — actif, 300 000 €', js: w => agent(w, '2026', '2015-05-01', '300000'), att: v => v === '1 260,00 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2026 — actif, 100 000 €', js: w => agent(w, '2026', '2015-05-01', '100000'), att: v => v === '420,00 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2027 — actif, 100 000 € (plancher)', js: w => agent(w, '2027', '2015-05-01', '100000'), att: v => v === '450,00 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2027 — actif, 900 000 € (plafond RCO)', js: w => agent(w, '2027', '2015-05-01', '900000'), att: v => v === '2 628,26 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2026 — nouvel agent nommé le 15/06/2026', js: w => agent(w, '2026', '2026-06-15', ''), att: v => v === '110,60 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2027 — nouvel agent nommé le 01/02/2027', js: w => agent(w, '2027', '2027-02-01', ''), att: v => v === '184,71 €' },
+];
+const norm = s => (s || '').replace(/[  ]/g, ' ').trim();
+function senior(w, date, annees) {
+  const d = w.document;
+  d.getElementById('dateEffet').value = date;
+  w.eval(`benefs = ${JSON.stringify(annees)}.map((y, i) => ({ id: 900 + i, qualite: QUALITES[Math.min(i, 2)], annee: y })); renderBenefs(); calc();`);
+  return ['tot100', 'tot200', 'tot300'].map(i => norm(d.getElementById(i).textContent)).join(' | ');
+}
+function agent(w, annee, dateNom, montant) {
+  const d = w.document, sel = d.getElementById('anneeCotisation');
+  if (![...sel.options].some(o => o.value === annee)) sel.add(new Option(annee, annee));
+  sel.value = annee;
+  d.getElementById('dateNomination').value = dateNom; w.onNominationChange();
+  const m = d.getElementById('montant'); m.value = montant; m.dispatchEvent(new Event('input'));
+  if (!montant) w.onNominationChange();
+  return norm(d.getElementById('totAnnuel').textContent);
+}
+const cadres = {};
+function ouvrir(sim) {
+  if (cadres[sim]) return cadres[sim];
+  return cadres[sim] = new Promise((resolve, reject) => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:absolute;width:1000px;height:800px;left:-5000px;top:0;border:0;';
+    f.src = `../${sim}/index.html?t=${Date.now()}`;
+    f.onload = () => resolve(f.contentWindow);
+    f.onerror = reject;
+    document.body.appendChild(f);
+    setTimeout(() => reject(new Error('délai dépassé')), 20000);
+  });
+}
+async function lancerTests() {
+  const ul = $('tests'); ul.innerHTML = '';
+  let nOk = 0;
+  for (const t of TESTS) {
+    const li = document.createElement('li'); ul.appendChild(li);
+    try {
+      const w = await ouvrir(t.sim);
+      if (!w.PRAGA_TARIFS) throw new Error('le simulateur n\'a pas pu charger les tarifs');
+      const v = t.js(w);
+      const ok = t.att(v);
+      if (ok) nOk++;
+      li.className = ok ? 'ok' : 'ko';
+      li.textContent = `${ok ? '✔' : '✘'} ${t.lib} : ${t.aff ? t.aff(v) : v}${ok ? '' : ' — résultat différent de la valeur attendue'}`;
+    } catch (e) {
+      li.className = 'ko'; li.textContent = `✘ ${t.lib} : ${e.message}`;
+    }
+  }
+  const r = document.createElement('li');
+  r.className = nOk === TESTS.length ? 'ok' : 'ko';
+  r.innerHTML = `<b>${nOk} / ${TESTS.length} simulations conformes.</b> Après une modification, les simulateurs peuvent garder l'ancienne version du fichier jusqu'à 10 minutes.`;
+  ul.prepend(r);
+}
+
+controlerEnLigne();
+</script>
+</body>
+</html>
