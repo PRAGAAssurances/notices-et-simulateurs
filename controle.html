@@ -157,13 +157,17 @@ function controler(T) {
 
   // Référentiel
   Object.entries(ref).forEach(([y, r]) => {
-    if (!isNum(r.pass) || r.pass < 30000 || r.pass > 80000) ko(`Référentiel ${y} : PASS manquant ou improbable (${r.pass}).`);
-    if (!isNum(r.plafondRCO) || r.plafondRCO < 100000) ko(`Référentiel ${y} : plafond RCO manquant ou improbable (${r.plafondRCO}).`);
-    if (!isNum(r.valeurPointRCO) || r.valeurPointRCO <= 0.1 || r.valeurPointRCO > 2) ko(`Référentiel ${y} : valeur du point RCO manquante ou improbable (${r.valeurPointRCO}).`);
+    // chaque valeur est facultative (complétée dès publication) mais doit être plausible si elle est saisie
+    if (r.pass !== undefined && (!isNum(r.pass) || r.pass < 30000 || r.pass > 80000)) ko(`Référentiel ${y} : PASS improbable (${r.pass}).`);
+    if (r.plafondRCO !== undefined && (!isNum(r.plafondRCO) || r.plafondRCO < 100000)) ko(`Référentiel ${y} : plafond RCO improbable (${r.plafondRCO}).`);
+    if (r.valeurPointRCO !== undefined && (!isNum(r.valeurPointRCO) || r.valeurPointRCO <= 0.1 || r.valeurPointRCO > 2)) ko(`Référentiel ${y} : valeur du point RCO improbable (${r.valeurPointRCO}).`);
+    const pr = ref[+y - 1];
+    if (pr && isNum(r.plafondRCO) && isNum(pr.plafondRCO) && (r.plafondRCO < pr.plafondRCO || r.plafondRCO > pr.plafondRCO * 1.15)) warn(`Référentiel ${y} : plafond RCO ${r.plafondRCO} contre ${pr.plafondRCO} en ${+y - 1}, à vérifier.`);
     const p = ref[+y - 1];
     if (p && isNum(r.pass) && isNum(p.pass) && (r.pass < p.pass || r.pass > p.pass * 1.1)) warn(`Référentiel ${y} : PASS ${r.pass} contre ${p.pass} en ${+y - 1}, à vérifier.`);
   });
-  if (!ref[an]) warn(`Référentiel ${an} (PASS, plafond RCO, valeur du point) non renseigné : la fiche de liquidation utilise les valeurs de la dernière année disponible.`);
+  if (!ref[an] || !isNum(ref[an].pass) || !isNum(ref[an].valeurPointRCO)) warn(`Référentiel ${an} : PASS ou valeur du point non renseigné, la fiche de liquidation utilise les valeurs de la dernière année complète.`);
+  if (!ref[an] || !isNum(ref[an].plafondRCO)) warn(`Référentiel ${an} : plafond RCO non renseigné (utilisé par le simulateur Prévoyance Stagiaires).`);
 
   // Fiche réversion
   Object.entries(T.ficheReversion || {}).forEach(([y, f]) => {
@@ -235,6 +239,14 @@ function controler(T) {
     if (!isNum(m.tauxAppel) || m.tauxAppel <= 0 || m.tauxAppel > 100) ko(`MALI ${y} : taux d'appel manquant ou improbable (${m.tauxAppel}).`);
   });
 
+  // Prévoyance Stagiaires
+  const st = T.prevoyanceStagiaires;
+  if (st) {
+    Object.entries(st.taux || {}).forEach(([y, t]) => {
+      ['decesIad', 'invaliditeItt', 'itt'].forEach(k => { if (!isNum(t[k]) || t[k] <= 0 || t[k] > 5) ko(`Prévoyance Stagiaires ${y} : taux « ${k} » manquant ou improbable.`); });
+    });
+  }
+
   // Âge d'ouverture des droits RCO
   const ages = T.ageRetraiteRCO;
   if (!Array.isArray(ages) || !ages.length) ko("Rubrique « ageRetraiteRCO » absente : le simulateur MALI ne peut pas calculer la date de fermeture.");
@@ -257,7 +269,8 @@ function controler(T) {
     if (!(T.agentGeneral || {})[s]) warn(`Agent général : barème ${s} pas encore saisi.`);
     if (!(sup.parAge || {})[s]) warn(`SUP-PRAGA : tarifs ${s} pas encore saisis.`);
     if (!(T.pragaSenior || {})[s]) warn(`PRAGASENIOR : tarifs ${s} pas encore saisis.`);
-    if (!ref[s]) warn(`Référentiel ${s} (PASS, plafond RCO, valeur du point) pas encore saisi : à compléter dès la publication des valeurs officielles.`);
+    if (!ref[s] || !isNum(ref[s].plafondRCO)) warn(`Référentiel ${s} : plafond RCO pas encore saisi (Prévoyance Stagiaires, Agent Général).`);
+    if (!ref[s] || !isNum(ref[s].pass) || !isNum(ref[s].valeurPointRCO)) warn(`Référentiel ${s} : PASS et valeur du point pas encore saisis, à compléter dès la publication des valeurs officielles.`);
   }
   return msgs;
 }
@@ -290,7 +303,7 @@ function afficher(r, enLigne) {
   const blocs = [
     ['Référentiel (PASS, RCO, point)', T.referentiel], ['Fiche liquidation-réversion', T.ficheReversion],
     ['Agent général', T.agentGeneral], ['SUP-PRAGA', Object.assign({}, (T.supPraga || {}).parTranche, (T.supPraga || {}).parAge)],
-    ['PRAGASENIOR', T.pragaSenior], ['MALI', T.mali]];
+    ['PRAGASENIOR', T.pragaSenior], ['MALI', T.mali], ['Prévoyance Stagiaires', Object.fromEntries(Object.entries(T.referentiel || {}).filter(([, r]) => isNum(r.plafondRCO)))]];
   $('annees').innerHTML = blocs.map(([lib, o]) => {
     const ys = Object.keys(o || {}).sort();
     return `<div class="prod"><b>${lib}</b><div class="years">${ys.length ? ys.map(y => `<span class="chip">${y}</span>`).join('') : '<span class="chip none">aucune</span>'}</div></div>`;
@@ -373,7 +386,16 @@ const TESTS = [
   { sim: 'simulateur-mali', lib: 'MALI 2027 · né le 15/05/1965, rente 12 000 €, effet 01/01/2027', js: w => mali(w, '1965-05-15', '2027-01-01', '12000'), att: v => v === '262,08 € | 30/09/2028' },
   { sim: 'simulateur-mali', lib: 'MALI 2027 · né le 15/05/1965, rente 12 000 €, effet 01/07/2027', js: w => mali(w, '1965-05-15', '2027-07-01', '12000'), att: v => v === '132,12 € | 30/09/2028' },
   { sim: 'simulateur-mali', lib: 'MALI 2027 · né le 10/02/1964 (fin de rente en cours d\'année), effet 01/01/2027', js: w => mali(w, '1964-02-10', '2027-01-01', '12000'), att: v => v === '64,62 € | 31/03/2027' },
+  { sim: 'simulateur-prevoyance-stagiaires', lib: 'Stagiaires 2027 · stage du 16/01/2027 au 15/03/2027', js: w => stag(w, '2027-01-16', '2027-03-15'), att: v => v === '160,33 €' },
+  { sim: 'simulateur-prevoyance-stagiaires', lib: 'Stagiaires 2026 · stage du 16/11/2026 au 15/12/2026', js: w => stag(w, '2026-11-16', '2026-12-15'), att: v => v === '77,23 €' },
+  { sim: 'simulateur-prevoyance-stagiaires', lib: 'Stagiaires 2025 · stage du 01/01/2025 au 30/03/2025', js: w => stag(w, '2025-01-01', '2025-03-30'), att: v => v === '225,34 €' },
 ];
+function stag(w, debut, fin) {
+  const d = w.document;
+  d.getElementById('dateDebut').value = debut;
+  const f = d.getElementById('dateFin'); f.value = fin; f.dispatchEvent(new Event('input'));
+  return norm(d.getElementById('prime').textContent);
+}
 function mali(w, naissance, date, rente) {
   const d = w.document;
   d.getElementById('dateNaissance').value = naissance;
