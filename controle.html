@@ -85,13 +85,13 @@
   </div>
 
   <div class="card">
-    <h2>Relecture d'une grille — évolution par rapport à l'année précédente</h2>
+    <h2>Relecture d'une grille : évolution par rapport à l'année précédente</h2>
     <div class="source">
       <select id="grilleProduit">
         <option value="sup">SUP-PRAGA (annuel)</option>
-        <option value="senior-moins62">PRAGASENIOR — 100 % moins de 62 ans (mensuel)</option>
-        <option value="senior-plus62_100">PRAGASENIOR — 100 % 62 ans et plus (mensuel)</option>
-        <option value="senior-options">PRAGASENIOR — options 200 % / 300 % (mensuel)</option>
+        <option value="senior-moins62">PRAGASENIOR · 100 % moins de 62 ans (mensuel)</option>
+        <option value="senior-plus62_100">PRAGASENIOR · 100 % 62 ans et plus (mensuel)</option>
+        <option value="senior-options">PRAGASENIOR · options 200 % / 300 % (mensuel)</option>
       </select>
       <select id="grilleAnnee"></select>
     </div>
@@ -139,7 +139,7 @@ $('fichierLocal').onchange = async e => {
   const url = URL.createObjectURL(f);
   const r = await charger(url, f.name);
   URL.revokeObjectURL(url);
-  $('sourceInfo').textContent = `Fichier de l'ordinateur : ${f.name} (non encore en ligne — les simulations de référence ne s'appliquent qu'au fichier en ligne).`;
+  $('sourceInfo').textContent = `Fichier de l'ordinateur : ${f.name} (non encore en ligne : les simulations de référence ne s'appliquent qu'au fichier en ligne).`;
   afficher(r, false);
   e.target.value = '';
 };
@@ -161,7 +161,7 @@ function controler(T) {
     if (!isNum(r.plafondRCO) || r.plafondRCO < 100000) ko(`Référentiel ${y} : plafond RCO manquant ou improbable (${r.plafondRCO}).`);
     if (!isNum(r.valeurPointRCO) || r.valeurPointRCO <= 0.1 || r.valeurPointRCO > 2) ko(`Référentiel ${y} : valeur du point RCO manquante ou improbable (${r.valeurPointRCO}).`);
     const p = ref[+y - 1];
-    if (p && isNum(r.pass) && isNum(p.pass) && (r.pass < p.pass || r.pass > p.pass * 1.1)) warn(`Référentiel ${y} : PASS ${r.pass} contre ${p.pass} en ${+y - 1} — à vérifier.`);
+    if (p && isNum(r.pass) && isNum(p.pass) && (r.pass < p.pass || r.pass > p.pass * 1.1)) warn(`Référentiel ${y} : PASS ${r.pass} contre ${p.pass} en ${+y - 1}, à vérifier.`);
   });
   if (!ref[an]) warn(`Référentiel ${an} (PASS, plafond RCO, valeur du point) non renseigné : la fiche de liquidation utilise les valeurs de la dernière année disponible.`);
 
@@ -179,8 +179,8 @@ function controler(T) {
     if (d.plancher !== null && d.plancher !== undefined && !isNum(d.plancher.montant)) ko(`Agent général ${y} : montant du plancher invalide.`);
     if (!Array.isArray(d.contrats) || d.contrats.length !== 3) ko(`Agent général ${y} : 3 contrats attendus.`);
     (d.contrats || []).forEach(c => {
-      if (![c.tauxContractuel, c.tauxAppel, c.tauxEffectif].every(isNum)) { ko(`Agent général ${y} — ${c.nom} : taux manquant.`); return; }
-      if (Math.abs(c.tauxContractuel * c.tauxAppel / 100 - c.tauxEffectif) > 0.005) warn(`Agent général ${y} — ${c.nom} : taux effectif ${c.tauxEffectif} % ≠ ${c.tauxContractuel} % × ${c.tauxAppel} %.`);
+      if (![c.tauxContractuel, c.tauxAppel, c.tauxEffectif].every(isNum)) { ko(`Agent général ${y} · ${c.nom} : taux manquant.`); return; }
+      if (Math.abs(c.tauxContractuel * c.tauxAppel / 100 - c.tauxEffectif) > 0.005) warn(`Agent général ${y} · ${c.nom} : taux effectif ${c.tauxEffectif} % ≠ ${c.tauxContractuel} % × ${c.tauxAppel} %.`);
     });
   });
 
@@ -188,8 +188,8 @@ function controler(T) {
   const sup = T.supPraga || {};
   Object.entries(sup.parAge || {}).forEach(([y, d]) => {
     const paire = (v, lib) => {
-      if (!Array.isArray(v) || v.length !== 2 || !v.every(isNum)) { ko(`SUP ${y} : ${lib} — 2 montants attendus [200 %, 300 %].`); return false; }
-      if (v[1] <= v[0]) warn(`SUP ${y} : ${lib} — l'option 300 % (${fmt(v[1])}) n'est pas supérieure à l'option 200 % (${fmt(v[0])}).`);
+      if (!Array.isArray(v) || v.length !== 2 || !v.every(isNum)) { ko(`SUP ${y} : ${lib} : 2 montants attendus [200 %, 300 %].`); return false; }
+      if (v[1] <= v[0]) warn(`SUP ${y} : ${lib} : l'option 300 % (${fmt(v[1])}) n'est pas supérieure à l'option 200 % (${fmt(v[0])}).`);
       return true;
     };
     paire(d.enfant, 'enfant'); paire(d.plus90, '90 ans et plus');
@@ -216,16 +216,16 @@ function controler(T) {
       if (!Array.isArray(rows) || !rows.length) { ko(`PRAGASENIOR ${y} : grille « ${g} » absente.`); return; }
       let prec = null;
       rows.forEach((r, i) => {
-        if (!isNum(r.min) || !isNum(r.max) || r.max < r.min) ko(`PRAGASENIOR ${y} — ${g} : ligne ${i + 1} (min/max) invalide.`);
-        if (prec && r.min !== prec.max + 1) ko(`PRAGASENIOR ${y} — ${g} : trou ou chevauchement entre ${prec.max} et ${r.min} ans.`);
+        if (!isNum(r.min) || !isNum(r.max) || r.max < r.min) ko(`PRAGASENIOR ${y} · ${g} : ligne ${i + 1} (min/max) invalide.`);
+        if (prec && r.min !== prec.max + 1) ko(`PRAGASENIOR ${y} · ${g} : trou ou chevauchement entre ${prec.max} et ${r.min} ans.`);
         champs.forEach(c => {
-          if (!isNum(r[c]) || r[c] <= 0) ko(`PRAGASENIOR ${y} — ${g} : « ${c} » manquant à ${r.min} ans.`);
-          else if (prec && isNum(prec[c]) && r[c] < prec[c]) warn(`PRAGASENIOR ${y} — ${g} : à ${r.min} ans, ${c} (${fmt(r[c])}) est inférieur à l'âge précédent (${fmt(prec[c])}).`);
+          if (!isNum(r[c]) || r[c] <= 0) ko(`PRAGASENIOR ${y} · ${g} : « ${c} » manquant à ${r.min} ans.`);
+          else if (prec && isNum(prec[c]) && r[c] < prec[c]) warn(`PRAGASENIOR ${y} · ${g} : à ${r.min} ans, ${c} (${fmt(r[c])}) est inférieur à l'âge précédent (${fmt(prec[c])}).`);
         });
-        if (g === 'options' && isNum(r.m200) && isNum(r.m300) && r.m300 <= r.m200) warn(`PRAGASENIOR ${y} — options : à ${r.min} ans, 300 % ≤ 200 %.`);
+        if (g === 'options' && isNum(r.m200) && isNum(r.m300) && r.m300 <= r.m200) warn(`PRAGASENIOR ${y} · options : à ${r.min} ans, 300 % ≤ 200 %.`);
         prec = r;
       });
-      if (prec && prec.max < 120) ko(`PRAGASENIOR ${y} — ${g} : la dernière ligne doit couvrir « et plus » (max: 200).`);
+      if (prec && prec.max < 120) ko(`PRAGASENIOR ${y} · ${g} : la dernière ligne doit couvrir « et plus » (max: 200).`);
     });
   });
 
@@ -257,7 +257,7 @@ function controler(T) {
     if (!(T.agentGeneral || {})[s]) warn(`Agent général : barème ${s} pas encore saisi.`);
     if (!(sup.parAge || {})[s]) warn(`SUP-PRAGA : tarifs ${s} pas encore saisis.`);
     if (!(T.pragaSenior || {})[s]) warn(`PRAGASENIOR : tarifs ${s} pas encore saisis.`);
-    if (!ref[s]) warn(`Référentiel ${s} (PASS, plafond RCO, valeur du point) pas encore saisi — à compléter dès la publication des valeurs officielles.`);
+    if (!ref[s]) warn(`Référentiel ${s} (PASS, plafond RCO, valeur du point) pas encore saisi : à compléter dès la publication des valeurs officielles.`);
   }
   return msgs;
 }
@@ -273,7 +273,7 @@ function afficher(r, enLigne) {
     const e = r.erreur || {};
     v.className = 'verdict v-ko';
     v.innerHTML = `Le fichier ne peut pas être lu : les simulateurs afficheraient « tarifs indisponibles ».` +
-      `<small>${e.message || 'Erreur inconnue'}${e.lineno ? ` — ligne ${e.lineno}` : ''}. Cause fréquente : virgule, accolade ou crochet manquant, ou virgule décimale (12,5 au lieu de 12.5) près de cette ligne.</small>`;
+      `<small>${e.message || 'Erreur inconnue'}${e.lineno ? `, ligne ${e.lineno}` : ''}. Cause fréquente : virgule, accolade ou crochet manquant, ou virgule décimale (12,5 au lieu de 12.5) près de cette ligne.</small>`;
     $('tests').innerHTML = '<li class="warn">Non lancées : fichier illisible.</li>';
     $('grille').innerHTML = '';
     return;
@@ -282,8 +282,8 @@ function afficher(r, enLigne) {
   const nKo = msgs.filter(m => m[0] === 'ko').length, nWarn = msgs.length - nKo;
   v.className = 'verdict ' + (nKo ? 'v-ko' : nWarn ? 'v-warn' : 'v-ok');
   v.innerHTML = (nKo ? `${nKo} erreur${nKo > 1 ? 's' : ''} bloquante${nKo > 1 ? 's' : ''} à corriger avant mise en ligne`
-                     : nWarn ? `Fichier lisible — ${nWarn} point${nWarn > 1 ? 's' : ''} à vérifier`
-                             : 'Fichier valide — aucune anomalie détectée')
+                     : nWarn ? `Fichier lisible : ${nWarn} point${nWarn > 1 ? 's' : ''} à vérifier`
+                             : 'Fichier valide : aucune anomalie détectée')
               + `<small>Mise à jour indiquée dans le fichier : ${T.miseAJour || 'non renseignée'}</small>`;
   ul.innerHTML = msgs.length ? msgs.map(([c, m]) => `<li class="${c}">${m}</li>`).join('') : '<li class="ok">Aucune anomalie.</li>';
 
@@ -356,23 +356,23 @@ $('grilleAnnee').onchange = dessinerGrille;
 //  (valeurs attendues des années déjà publiées ; à compléter chaque année si souhaité)
 // ============================================================================
 const TESTS = [
-  { sim: 'simulateur-sup-praga', lib: 'SUP 2026 — 45 ans', js: w => w.getTarifAnnee(2026, 45, w.eval('QUALITES')[0]), att: v => v.c200 === 280.6 && v.c300 === 692.92, aff: v => `${v.c200} / ${v.c300}` },
-  { sim: 'simulateur-sup-praga', lib: 'SUP 2026 — enfant', js: w => w.getTarifAnnee(2026, 10, w.eval('QUALITES')[2]), att: v => v.c200 === 195.62 && v.c300 === 441.27, aff: v => `${v.c200} / ${v.c300}` },
-  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 — 62 ans', js: w => w.getTarifAnnee(2027, 62, w.eval('QUALITES')[0]), att: v => v.c200 === 437.28 && v.c300 === 1049.52, aff: v => `${v.c200} / ${v.c300}` },
-  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 — enfant 21 ans', js: w => w.getTarifAnnee(2027, 21, w.eval('QUALITES')[2]), att: v => v.c200 === 211.32 && v.c300 === 475.68, aff: v => `${v.c200} / ${v.c300}` },
-  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 — 95 ans', js: w => w.getTarifAnnee(2027, 95, w.eval('QUALITES')[0]), att: v => v.c200 === 612.48 && v.c300 === 1321.32, aff: v => `${v.c200} / ${v.c300}` },
-  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR — couple 1955/1958, effet 01/01/2026', js: w => senior(w, '2026-01-01', ['1955', '1958']), att: v => v === '1 102,08 € | 1 953,36 € | 3 132,00 €' },
-  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR — couple 1955/1958, effet 01/03/2027', js: w => senior(w, '2027-03-01', ['1955', '1958']), att: v => v === '994,46 € | 1 775,64 € | 2 850,18 €' },
-  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR — 1970/1972 + enfant 2010, effet 01/01/2027', js: w => senior(w, '2027-01-01', ['1970', '1972', '2010']), att: v => v === '1 779,24 € | 2 792,16 € | 4 251,36 €' },
-  { sim: 'simulateur-agent-general', lib: 'Agent 2026 — actif, 300 000 €', js: w => agent(w, '2026', '2015-05-01', '300000'), att: v => v === '1 260,00 €' },
-  { sim: 'simulateur-agent-general', lib: 'Agent 2026 — actif, 100 000 €', js: w => agent(w, '2026', '2015-05-01', '100000'), att: v => v === '420,00 €' },
-  { sim: 'simulateur-agent-general', lib: 'Agent 2027 — actif, 100 000 € (plancher)', js: w => agent(w, '2027', '2015-05-01', '100000'), att: v => v === '450,00 €' },
-  { sim: 'simulateur-agent-general', lib: 'Agent 2027 — actif, 900 000 € (plafond RCO)', js: w => agent(w, '2027', '2015-05-01', '900000'), att: v => v === '2 628,26 €' },
-  { sim: 'simulateur-agent-general', lib: 'Agent 2026 — nouvel agent nommé le 15/06/2026', js: w => agent(w, '2026', '2026-06-15', ''), att: v => v === '110,60 €' },
-  { sim: 'simulateur-agent-general', lib: 'Agent 2027 — nouvel agent nommé le 01/02/2027', js: w => agent(w, '2027', '2027-02-01', ''), att: v => v === '184,71 €' },
-  { sim: 'simulateur-mali', lib: 'MALI 2027 — né le 15/05/1965, rente 12 000 €, effet 01/01/2027', js: w => mali(w, '1965-05-15', '2027-01-01', '12000'), att: v => v === '262,08 € | 30/09/2028' },
-  { sim: 'simulateur-mali', lib: 'MALI 2027 — né le 15/05/1965, rente 12 000 €, effet 01/07/2027', js: w => mali(w, '1965-05-15', '2027-07-01', '12000'), att: v => v === '132,12 € | 30/09/2028' },
-  { sim: 'simulateur-mali', lib: 'MALI 2027 — né le 10/02/1964 (fin de rente en cours d\'année), effet 01/01/2027', js: w => mali(w, '1964-02-10', '2027-01-01', '12000'), att: v => v === '64,62 € | 31/03/2027' },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2026 · 45 ans', js: w => w.getTarifAnnee(2026, 45, w.eval('QUALITES')[0]), att: v => v.c200 === 280.6 && v.c300 === 692.92, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2026 · enfant', js: w => w.getTarifAnnee(2026, 10, w.eval('QUALITES')[2]), att: v => v.c200 === 195.62 && v.c300 === 441.27, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 · 62 ans', js: w => w.getTarifAnnee(2027, 62, w.eval('QUALITES')[0]), att: v => v.c200 === 437.28 && v.c300 === 1049.52, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 · enfant 21 ans', js: w => w.getTarifAnnee(2027, 21, w.eval('QUALITES')[2]), att: v => v.c200 === 211.32 && v.c300 === 475.68, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-sup-praga', lib: 'SUP 2027 · 95 ans', js: w => w.getTarifAnnee(2027, 95, w.eval('QUALITES')[0]), att: v => v.c200 === 612.48 && v.c300 === 1321.32, aff: v => `${v.c200} / ${v.c300}` },
+  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR · couple 1955/1958, effet 01/01/2026', js: w => senior(w, '2026-01-01', ['1955', '1958']), att: v => v === '1 102,08 € | 1 953,36 € | 3 132,00 €' },
+  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR · couple 1955/1958, effet 01/03/2027', js: w => senior(w, '2027-03-01', ['1955', '1958']), att: v => v === '994,46 € | 1 775,64 € | 2 850,18 €' },
+  { sim: 'simulateur-pragasenior', lib: 'PRAGASENIOR · 1970/1972 + enfant 2010, effet 01/01/2027', js: w => senior(w, '2027-01-01', ['1970', '1972', '2010']), att: v => v === '1 779,24 € | 2 792,16 € | 4 251,36 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2026 · actif, 300 000 €', js: w => agent(w, '2026', '2015-05-01', '300000'), att: v => v === '1 260,00 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2026 · actif, 100 000 €', js: w => agent(w, '2026', '2015-05-01', '100000'), att: v => v === '420,00 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2027 · actif, 100 000 € (plancher)', js: w => agent(w, '2027', '2015-05-01', '100000'), att: v => v === '450,00 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2027 · actif, 900 000 € (plafond RCO)', js: w => agent(w, '2027', '2015-05-01', '900000'), att: v => v === '2 628,26 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2026 · nouvel agent nommé le 15/06/2026', js: w => agent(w, '2026', '2026-06-15', ''), att: v => v === '110,60 €' },
+  { sim: 'simulateur-agent-general', lib: 'Agent 2027 · nouvel agent nommé le 01/02/2027', js: w => agent(w, '2027', '2027-02-01', ''), att: v => v === '184,71 €' },
+  { sim: 'simulateur-mali', lib: 'MALI 2027 · né le 15/05/1965, rente 12 000 €, effet 01/01/2027', js: w => mali(w, '1965-05-15', '2027-01-01', '12000'), att: v => v === '262,08 € | 30/09/2028' },
+  { sim: 'simulateur-mali', lib: 'MALI 2027 · né le 15/05/1965, rente 12 000 €, effet 01/07/2027', js: w => mali(w, '1965-05-15', '2027-07-01', '12000'), att: v => v === '132,12 € | 30/09/2028' },
+  { sim: 'simulateur-mali', lib: 'MALI 2027 · né le 10/02/1964 (fin de rente en cours d\'année), effet 01/01/2027', js: w => mali(w, '1964-02-10', '2027-01-01', '12000'), att: v => v === '64,62 € | 31/03/2027' },
 ];
 function mali(w, naissance, date, rente) {
   const d = w.document;
@@ -422,7 +422,7 @@ async function lancerTests() {
       const ok = t.att(v);
       if (ok) nOk++;
       li.className = ok ? 'ok' : 'ko';
-      li.textContent = `${ok ? '✔' : '✘'} ${t.lib} : ${t.aff ? t.aff(v) : v}${ok ? '' : ' — résultat différent de la valeur attendue'}`;
+      li.textContent = `${ok ? '✔' : '✘'} ${t.lib} : ${t.aff ? t.aff(v) : v}${ok ? '' : ' : résultat différent de la valeur attendue'}`;
     } catch (e) {
       li.className = 'ko'; li.textContent = `✘ ${t.lib} : ${e.message}`;
     }
