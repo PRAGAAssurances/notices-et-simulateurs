@@ -229,6 +229,28 @@ function controler(T) {
     });
   });
 
+  // MALI
+  Object.entries(T.mali || {}).forEach(([y, m]) => {
+    if (!isNum(m.tauxContractuel) || m.tauxContractuel <= 0 || m.tauxContractuel > 20) ko(`MALI ${y} : taux contractuel manquant ou improbable (${m.tauxContractuel}).`);
+    if (!isNum(m.tauxAppel) || m.tauxAppel <= 0 || m.tauxAppel > 100) ko(`MALI ${y} : taux d'appel manquant ou improbable (${m.tauxAppel}).`);
+  });
+
+  // Âge d'ouverture des droits RCO
+  const ages = T.ageRetraiteRCO;
+  if (!Array.isArray(ages) || !ages.length) ko("Rubrique « ageRetraiteRCO » absente : le simulateur MALI ne peut pas calculer la date de fermeture.");
+  else {
+    const dOk = x => /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(new Date(x + 'T00:00:00'));
+    ages.forEach((r, i) => {
+      if (!dOk(r.du) || !dOk(r.au) || r.au < r.du) ko(`Âge RCO, ligne ${i + 1} : dates « du / au » invalides (format AAAA-MM-JJ).`);
+      if (!isNum(r.ans) || r.ans < 55 || r.ans > 70 || !isNum(r.mois) || r.mois < 0 || r.mois > 11) ko(`Âge RCO, ligne ${i + 1} : âge invalide (${r.ans} ans ${r.mois} mois).`);
+      if (i > 0 && dOk(r.du) && dOk(ages[i - 1].au)) {
+        const lendemain = new Date(ages[i - 1].au + 'T00:00:00'); lendemain.setDate(lendemain.getDate() + 1);
+        const iso = lendemain.getFullYear() + '-' + String(lendemain.getMonth() + 1).padStart(2, '0') + '-' + String(lendemain.getDate()).padStart(2, '0');
+        if (r.du !== iso) ko(`Âge RCO : trou ou chevauchement entre ${ages[i - 1].au} et ${r.du}.`);
+      }
+    });
+  }
+
   // Année suivante attendue en fin d'année
   if (aujourdHui.getMonth() >= 10) {
     const s = an + 1;
@@ -268,7 +290,7 @@ function afficher(r, enLigne) {
   const blocs = [
     ['Référentiel (PASS, RCO, point)', T.referentiel], ['Fiche liquidation-réversion', T.ficheReversion],
     ['Agent général', T.agentGeneral], ['SUP-PRAGA', Object.assign({}, (T.supPraga || {}).parTranche, (T.supPraga || {}).parAge)],
-    ['PRAGASENIOR', T.pragaSenior]];
+    ['PRAGASENIOR', T.pragaSenior], ['MALI', T.mali]];
   $('annees').innerHTML = blocs.map(([lib, o]) => {
     const ys = Object.keys(o || {}).sort();
     return `<div class="prod"><b>${lib}</b><div class="years">${ys.length ? ys.map(y => `<span class="chip">${y}</span>`).join('') : '<span class="chip none">aucune</span>'}</div></div>`;
@@ -348,7 +370,17 @@ const TESTS = [
   { sim: 'simulateur-agent-general', lib: 'Agent 2027 — actif, 900 000 € (plafond RCO)', js: w => agent(w, '2027', '2015-05-01', '900000'), att: v => v === '2 628,26 €' },
   { sim: 'simulateur-agent-general', lib: 'Agent 2026 — nouvel agent nommé le 15/06/2026', js: w => agent(w, '2026', '2026-06-15', ''), att: v => v === '110,60 €' },
   { sim: 'simulateur-agent-general', lib: 'Agent 2027 — nouvel agent nommé le 01/02/2027', js: w => agent(w, '2027', '2027-02-01', ''), att: v => v === '184,71 €' },
+  { sim: 'simulateur-mali', lib: 'MALI 2027 — né le 15/05/1965, rente 12 000 €, effet 01/01/2027', js: w => mali(w, '1965-05-15', '2027-01-01', '12000'), att: v => v === '262,08 € | 30/09/2028' },
+  { sim: 'simulateur-mali', lib: 'MALI 2027 — né le 15/05/1965, rente 12 000 €, effet 01/07/2027', js: w => mali(w, '1965-05-15', '2027-07-01', '12000'), att: v => v === '132,12 € | 30/09/2028' },
+  { sim: 'simulateur-mali', lib: 'MALI 2027 — né le 10/02/1964 (fin de rente en cours d\'année), effet 01/01/2027', js: w => mali(w, '1964-02-10', '2027-01-01', '12000'), att: v => v === '64,62 € | 31/03/2027' },
 ];
+function mali(w, naissance, date, rente) {
+  const d = w.document;
+  d.getElementById('dateNaissance').value = naissance;
+  d.getElementById('dateEffet').value = date;
+  const r = d.getElementById('rente'); r.value = rente; r.dispatchEvent(new Event('input'));
+  return norm(d.getElementById('totDue').textContent) + ' | ' + norm(d.getElementById('dateFermeture').textContent);
+}
 const norm = s => (s || '').replace(/[  ]/g, ' ').trim();
 function senior(w, date, annees) {
   const d = w.document;
