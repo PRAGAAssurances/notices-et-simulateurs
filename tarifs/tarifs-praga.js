@@ -1,8 +1,8 @@
 // ============================================================================
 //  TARIFS PRAGA ASSURANCES — FICHIER UNIQUE POUR TOUS LES SIMULATEURS
 // ============================================================================
-//  Ce fichier est lu par : SUP-PRAGA, PRAGASENIOR, Agent Général
-//  et la fiche de liquidation-réversion.
+//  Ce fichier est lu par : SUP-PRAGA, PRAGASENIOR, Agent Général,
+//  la fiche de liquidation-réversion et le simulateur MALI.
 //
 //  AJOUTER UNE NOUVELLE ANNÉE (ex. 2028) :
 //    1. Dans chaque rubrique ci-dessous, copier le bloc de l'année la plus récente
@@ -498,5 +498,35 @@ window.PRAGA_TARIFS = {
       ],
     },
   },
+
+  // --------------------------------------------------------------------------
+  // 6. MALI — PRAGA 100 % tarif familial (simulateur interne du service Gestion)
+  //    Cotisation annuelle = rente d'invalidité annuelle × tauxContractuel × tauxAppel
+  //    Taux en %. Ces taux ne changent pas d'une année à l'autre : inutile d'ajouter
+  //    une année tant qu'ils restent identiques (le simulateur reprend la dernière
+  //    année renseignée). En cas de changement, ajouter une ligne pour l'année concernée.
+  // --------------------------------------------------------------------------
+  mali: {
+    2026: { tauxContractuel: 2.80, tauxAppel: 78 },
+    2027: { tauxContractuel: 2.80, tauxAppel: 78 },
+  },
+
+  // --------------------------------------------------------------------------
+  // 7. ÂGE D'OUVERTURE DES DROITS À LA RETRAITE RCO (barème CAVAMAC)
+  //    Utilisé par le simulateur MALI : la rente d'invalidité est versée jusqu'au
+  //    dernier jour du trimestre civil au cours duquel l'assuré atteint cet âge.
+  //    du / au : dates de naissance (AAAA-MM-JJ), bornes incluses ; ans + mois : âge.
+  // --------------------------------------------------------------------------
+  ageRetraiteRCO: [
+    { du: "1955-01-01", au: "1961-08-31", ans: 62, mois: 0 },
+    { du: "1961-09-01", au: "1961-12-31", ans: 62, mois: 3 },
+    { du: "1962-01-01", au: "1962-12-31", ans: 62, mois: 6 },
+    { du: "1963-01-01", au: "1963-12-31", ans: 62, mois: 9 },
+    { du: "1964-01-01", au: "1964-12-31", ans: 63, mois: 0 },
+    { du: "1965-01-01", au: "1965-12-31", ans: 63, mois: 3 },
+    { du: "1966-01-01", au: "1966-12-31", ans: 63, mois: 6 },
+    { du: "1967-01-01", au: "1967-12-31", ans: 63, mois: 9 },
+    { du: "1968-01-01", au: "2099-12-31", ans: 64, mois: 0 },   // 1968 et générations suivantes
+  ],
 
 };
