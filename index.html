@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>PRAGA Assurances - Notices d’information et simulateurs de cotisation</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Police Raleway hébergée par PRAGA (dépôt notices-et-simulateurs/fonts) : aucun appel aux serveurs de Google -->
+<link rel="preload" href="https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Raleway';font-style:normal;font-weight:100 900;font-display:swap;src:url("https://pragaassurances.github.io/notices-et-simulateurs/fonts/raleway-latin-wght-normal.woff2") format("woff2");}</style>
 <script>
 /* ======================================================================
    PARAMÈTRES À METTRE À JOUR
@@ -44,7 +44,7 @@ const TELEPHONE = "01 81 69 36 30";
     --shadow:0 2px 12px rgba(35,60,125,0.08),0 1px 3px rgba(35,60,125,0.05);
   }
   html { font-size:16px; }
-  body { font-family:'Raleway',Arial,sans-serif; background:var(--n100); color:var(--n900); line-height:1.6; min-height:100vh; }
+  body { font-family:'Raleway',Arial,sans-serif; font-variant-numeric:lining-nums; background:var(--n100); color:var(--n900); line-height:1.6; min-height:100vh; }
 
   .hero { background:var(--blue); padding:3rem 2rem 3.75rem; text-align:center; position:relative; overflow:hidden; }
   .hero-deco { position:absolute; border-radius:50%; background:rgba(255,255,255,0.04); pointer-events:none; }
@@ -133,7 +133,7 @@ const TELEPHONE = "01 81 69 36 30";
   <div class="statuts" role="group" aria-label="Votre situation">
     <button class="statut" data-statut="activite" aria-pressed="false" aria-controls="p-activite">
       <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
-      <span><b>Je suis agent général en activité</b><br><small>PRAGA 100 %, rentes et surcomplémentaire SUP-PRAGA</small></span>
+      <span><b>Je suis agent général en activité</b><br><small>PRAGA 100 %, rentes et surcomplémentaire SUP-PRAGA</small></span>
     </button>
     <button class="statut" data-statut="cessation" aria-pressed="false" aria-controls="p-cessation">
       <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/></svg></span>
@@ -145,13 +145,13 @@ const TELEPHONE = "01 81 69 36 30";
 
   <!-- ===== AGENT EN ACTIVITÉ ===== -->
   <section class="panel" id="p-activite">
-    <div class="intro">En tant qu’agent général d’assurance, vous êtes obligatoirement affilié au contrat santé <strong>PRAGA 100 %</strong> et aux contrats de prévoyance <strong>Rente de conjoint survivant</strong> et <strong>Rente éducation</strong>. Vous pouvez renforcer vos remboursements avec la surcomplémentaire facultative <strong>SUP-PRAGA</strong>.</div>
+    <div class="intro">En tant qu’agent général d’assurance, vous êtes obligatoirement affilié au contrat santé <strong>PRAGA 100 %</strong> et aux contrats de prévoyance <strong>Rente de conjoint survivant</strong> et <strong>Rente éducation</strong>. Vous pouvez renforcer vos remboursements avec la surcomplémentaire facultative <strong>SUP-PRAGA</strong>.</div>
 
     <div class="step"><span class="num">2</span>Vos notices d’information</div>
     <div class="card">
       <p class="card-lead">Avant de simuler votre cotisation, prenez connaissance des garanties et des conditions de vos contrats.</p>
       <div class="docs">
-        <a class="doc" data-doc="notice100" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information PRAGA 100 %</b><span class="sub">Complémentaire santé</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+        <a class="doc" data-doc="notice100" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information PRAGA 100 %</b><span class="sub">Complémentaire santé</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
         <a class="doc" data-doc="noticeRCS" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information Rente de conjoint survivant</b><span class="sub">Prévoyance</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
         <a class="doc" data-doc="noticeRE" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information Rente éducation</b><span class="sub">Prévoyance</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
         <a class="doc" data-doc="noticeSUP" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information SUP-PRAGA</b><span class="sub">Surcomplémentaire facultative</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
@@ -161,28 +161,28 @@ const TELEPHONE = "01 81 69 36 30";
     <div class="step"><span class="num">3</span>Vos simulateurs</div>
     <div class="card">
       <div class="sims">
-        <a class="sim" data-sim="agent"><span class="go">›</span><b>Simuler ma cotisation agent en activité</b><span>PRAGA 100 %, Rente de conjoint survivant et Rente éducation, à partir de vos commissions</span></a>
-        <a class="sim" data-sim="sup"><span class="go">›</span><b>Simuler ma cotisation SUP-PRAGA</b><span>Formules 200 % ou 300 %, selon l’âge de chaque bénéficiaire</span></a>
+        <a class="sim" data-sim="agent"><span class="go">›</span><b>Simuler ma cotisation agent en activité</b><span>PRAGA 100 %, Rente de conjoint survivant et Rente éducation, à partir de vos commissions</span></a>
+        <a class="sim" data-sim="sup"><span class="go">›</span><b>Simuler ma cotisation SUP-PRAGA</b><span>Formules 200 % ou 300 %, selon l’âge de chaque bénéficiaire</span></a>
       </div>
     </div>
 </section>
 
   <!-- ===== CESSATION D'ACTIVITÉ OU ACTIVITÉ CESSÉE ===== -->
   <section class="panel" id="p-cessation">
-    <div class="intro"><strong>Vous allez cesser votre activité ?</strong> Vous restez couvert par le PRAGA 100 % jusqu’au 31 décembre de l’année de votre départ. À partir du 1er janvier, vous pouvez adhérer à <strong>PRAGASENIOR</strong>, pour vous et vos proches : retournez votre bulletin d’adhésion en décembre au plus tard pour être couvert sans interruption.<br><strong>Vous avez déjà cessé votre activité ?</strong> Estimez la cotisation d’une autre formule PRAGASENIOR. Pour passer à la formule supérieure au 1er janvier, votre demande doit nous parvenir avant le 1er novembre.</div>
+    <div class="intro"><strong>Vous allez cesser votre activité ?</strong> Vous restez couvert par le PRAGA 100 % jusqu’au 31 décembre de l’année de votre départ. À partir du 1er janvier, vous pouvez adhérer à <strong>PRAGASENIOR</strong>, pour vous et vos proches : retournez votre bulletin d’adhésion en décembre au plus tard pour être couvert sans interruption.<br><strong>Vous avez déjà cessé votre activité ?</strong> Estimez la cotisation d’une autre formule PRAGASENIOR. Pour passer à la formule supérieure au 1er janvier, votre demande doit nous parvenir avant le 1er novembre.</div>
 
     <div class="step"><span class="num">2</span>Vos notices d’information</div>
     <div class="card">
       <p class="card-lead">Avant de simuler votre cotisation, prenez connaissance des garanties et des conditions d’adhésion.</p>
       <div class="docs">
-        <a class="doc" data-doc="noticeSenior" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information PRAGASENIOR</b><span class="sub">Formules 100 %, 200 % et 300 %</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
+        <a class="doc" data-doc="noticeSenior" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>Notice d’information PRAGASENIOR</b><span class="sub">Formules 100 %, 200 % et 300 %</span></span><span class="dl"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span></a>
       </div>
     </div>
 
     <div class="step"><span class="num">3</span>Votre simulateur</div>
     <div class="card">
       <div class="sims">
-        <a class="sim single" data-sim="senior"><span class="go">›</span><b>Simuler ma cotisation PRAGASENIOR</b><span>Formule 100 %, 200 % ou 300 %, selon votre âge et celui de vos proches</span></a>
+        <a class="sim single" data-sim="senior"><span class="go">›</span><b>Simuler ma cotisation PRAGASENIOR</b><span>Formule 100 %, 200 % ou 300 %, selon votre âge et celui de vos proches</span></a>
       </div>
     </div>
 </section>
